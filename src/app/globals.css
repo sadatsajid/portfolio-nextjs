@@ -135,25 +135,6 @@ body {
   }
 }
 
-/* ── Project detail swap ──────────────────────────── */
-@media (prefers-reduced-motion: no-preference) {
-  .swap-in {
-    animation: rise-fade 0.45s var(--ease-out-quint) both;
-  }
-}
-
-/* ── Marquee ───────────────────────────────────────── */
-.marquee-track {
-  animation: marquee 42s linear infinite;
-}
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track { animation-play-state: paused; }
-}
-
 /* ── Scrollbar ─────────────────────────────────────── */
 .hide-scrollbar::-webkit-scrollbar { display: none; }
 .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
