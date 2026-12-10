@@ -9,6 +9,7 @@ import {
   DialogPanel,
 } from '@headlessui/react';
 import clsx from 'clsx';
+import { AnimatePresence, motion } from 'motion/react';
 
 import { CloseIcon } from '@/components/icons/CloseIcon';
 import {
@@ -249,17 +250,21 @@ export function Work() {
                 aria-pressed={i === active}
                 aria-controls="project-detail"
                 className={clsx(
-                  'group border-rule relative -mx-4 w-[calc(100%+2rem)] cursor-pointer border-b px-4 py-5 text-left transition-colors',
-                  i === active ? 'bg-paper-deep' : 'hover:bg-paper-deep/60'
+                  'group border-rule relative isolate -mx-4 w-[calc(100%+2rem)] cursor-pointer border-b px-4 py-5 text-left transition-colors',
+                  i !== active && 'hover:bg-paper-deep/60'
                 )}
               >
-                <span
-                  aria-hidden
-                  className={clsx(
-                    'bg-accent absolute inset-y-0 left-0 w-[3px] origin-top transition-transform duration-300 ease-(--ease-out-quint)',
-                    i === active ? 'scale-y-100' : 'scale-y-0'
-                  )}
-                />
+                {/* One shared highlight (fill + cobalt bar) that slides to the selected row. */}
+                {i === active && (
+                  <motion.span
+                    aria-hidden
+                    layoutId="work-active-row"
+                    className="bg-paper-deep absolute inset-0 -z-10"
+                    transition={{ type: 'spring', stiffness: 380, damping: 38 }}
+                  >
+                    <span className="bg-accent absolute inset-y-0 left-0 w-[3px]" />
+                  </motion.span>
+                )}
                 <div className="flex items-baseline justify-between gap-4">
                   <div className="flex items-baseline gap-3">
                     <span className="text-muted w-6 shrink-0 text-[12px] tabular-nums">
@@ -296,13 +301,22 @@ export function Work() {
           id="project-detail"
           className="hidden min-w-0 self-start md:sticky md:top-20 md:col-span-7 md:block"
         >
-          {project && (
-            <ProjectDetail
-              key={project.slug}
-              project={project}
-              className="swap-in bg-paper-deep rounded-xs p-8 lg:p-10"
-            />
-          )}
+          <AnimatePresence mode="wait" initial={false}>
+            {project && (
+              <motion.div
+                key={project.slug}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <ProjectDetail
+                  project={project}
+                  className="bg-paper-deep rounded-xs p-8 lg:p-10"
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 

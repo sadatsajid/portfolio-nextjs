@@ -12,6 +12,7 @@ import {
   PopoverPanel,
 } from '@headlessui/react';
 import clsx from 'clsx';
+import { motion, useScroll, useSpring } from 'motion/react';
 import { useTheme } from 'next-themes';
 
 import { CONTACT, NOW } from '@/data/portfolio';
@@ -273,6 +274,23 @@ function MobileMenu({ active }: { active: SectionId | null }) {
   );
 }
 
+/** Hairline along the header's bottom edge that fills as the page scrolls. */
+function ReadingProgress() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 200,
+    damping: 40,
+    restDelta: 0.001,
+  });
+  return (
+    <motion.div
+      aria-hidden
+      style={{ scaleX }}
+      className="bg-accent absolute inset-x-0 -bottom-px h-[2px] origin-left"
+    />
+  );
+}
+
 export function EditorialNav() {
   const pathname = usePathname();
   const isHome = pathname === '/';
@@ -328,13 +346,19 @@ export function EditorialNav() {
                       )}
                     >
                       {item.label}
-                      <span
-                        aria-hidden
-                        className={clsx(
-                          'bg-accent absolute inset-x-3 bottom-2 h-[2px] origin-left transition-transform duration-300 ease-(--ease-out-quint)',
-                          isActive ? 'scale-x-100' : 'scale-x-0'
-                        )}
-                      />
+                      {/* One shared underline that slides between links. */}
+                      {isActive && (
+                        <motion.span
+                          aria-hidden
+                          layoutId="nav-active-underline"
+                          className="bg-accent absolute inset-x-3 bottom-2 h-[2px]"
+                          transition={{
+                            type: 'spring',
+                            stiffness: 420,
+                            damping: 36,
+                          }}
+                        />
+                      )}
                     </Link>
                   </li>
                 );
@@ -345,6 +369,8 @@ export function EditorialNav() {
           <MobileMenu active={active} />
         </div>
       </div>
+
+      {isHome && <ReadingProgress />}
 
       {/* Now strip collapses once the reader is past the hero. */}
       <div

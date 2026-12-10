@@ -1,5 +1,7 @@
 import { METRICS } from '@/data/portfolio';
 
+import { CountUp } from './CountUp';
+
 export function Metrics() {
   return (
     <section aria-label="Results at a glance" className="page-frame pb-20">
@@ -26,7 +28,7 @@ export function Metrics() {
                 letterSpacing: '-0.06em',
               }}
             >
-              {m.value}
+              <CountUp value={m.value} />
             </dd>
           </div>
         ))}

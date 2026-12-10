@@ -44,8 +44,11 @@ motion:
   ease: '--ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1)'
   hero: CSS `rise` (transform only on h1) / `rise-fade`, staggered 0–220ms
   reveal: '`[data-reveal]` + RevealObserver, 24px rise over 700ms'
-  swap: '`swap-in` on the project detail when selection changes'
-  reduced-motion: every animation is gated on prefers-reduced-motion: no-preference
+  swap: 'Motion AnimatePresence cross-fade on the project detail; shared `layoutId` highlight slides between project rows'
+  nav: 'shared `layoutId` underline slides between links; 2px cobalt reading-progress hairline on the homepage'
+  metrics: 'CountUp counts each figure up once when scrolled into view (server HTML holds the real value)'
+  marquee: 'Motion-driven loop, 42s at rest, speeds up with scroll velocity (max 5x), pauses on hover'
+  reduced-motion: CSS animations gated on prefers-reduced-motion; Motion islands use MotionConfig reducedMotion="user" and skip loops/counters
 ---
 
 ## Brand
@@ -122,8 +125,18 @@ move. Sections that the nav targets carry an `id` plus `scroll-mt-24`.
 
 ## Motion
 
-CSS only, no animation library on the homepage. Scroll reveal is opt-in: add
-`data-reveal` to a block; `RevealObserver` (mounted once in the root layout)
-adds `.reveal-ready` to `<html>` after first paint, so content is visible
-without JS. Animate section-level blocks, not individual words. Everything is
-off under `prefers-reduced-motion: reduce`.
+Two layers, each with its own job:
+
+- **CSS for entrance.** The hero `rise` / `rise-fade` and scroll reveal stay
+  CSS. Add `data-reveal` to a block; `RevealObserver` (mounted once in the root
+  layout) adds `.reveal-ready` to `<html>` after first paint, so content is
+  visible without JS. Animate section-level blocks, not individual words.
+- **Motion (`motion/react`) for interaction and state.** Only in components that
+  are already client components or that need per-frame values: the Work row
+  highlight and detail swap, the nav underline and reading-progress line, the
+  metric count-up, and the marquee. `Providers` wraps the app in
+  `MotionConfig reducedMotion="user"`.
+
+Rules: never animate the hero headline per word, never hide server-rendered
+text behind JS (count-ups start from the real value and skip anything already
+on screen), and turn everything off under `prefers-reduced-motion: reduce`.
